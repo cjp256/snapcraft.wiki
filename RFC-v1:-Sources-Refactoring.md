@@ -310,7 +310,7 @@ behavior if unspecified: no checksumming
 
 #### archive-type notes
 
-value: [7z | deb | rpm | tar | zip] -- *inferred if undeclared*
+value: [7z | deb | rpm | tar | zip]
 
 behavior if unspecified: inferred type (by file extension, etc.)
 
