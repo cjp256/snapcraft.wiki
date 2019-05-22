@@ -270,7 +270,7 @@ source-tag:
                     {
                         "type": "string"
                     }
-                }
+                },
                 "oneOf": [
                     {"required": ["mercurial-url", "mercurial-branch"]},
                     {"required": ["mercurial-url", "mercurial-revision"]},
@@ -291,7 +291,7 @@ source-tag:
                     {
                         "type": "string"
                     }
-                }
+                },
                 "oneOf": [
                     {"required": ["subversion-url", "subversion-branch"]},
                     {"required": ["subversion-url", "subversion-revision"]}
