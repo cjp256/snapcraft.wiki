@@ -180,7 +180,8 @@ source-tag:
 2. Create keys specific to various types
 3. Leave source-subdir as-is
 4. Nest new schema under `parts.source`, as an alternative to the existing grammar-string for backwards-compatibility.
-5. rework URLs to support local (relative) paths to eliminate "local" option
+5. Rework URLs to support local (relative) paths to eliminate "local" option
+6. Replace git "depth" option and just add a shallow clone boolean option (is depth every >1?)
 
 ### Relevant JSON Schema
 
