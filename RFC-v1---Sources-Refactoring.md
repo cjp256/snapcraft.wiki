@@ -1,0 +1,318 @@
+# RFC v1: Sources Refactoring
+
+## Objective
+
+Refactor the `parts.source` configuration schema to improve handling and maintainability of source-related configuration options, particularly as we continue to add new source-dependent features, e.g. GPG signature checking.
+
+## Challenges
+
+* Must retain full compatibility with existing schema (see below)
+* Implications of `source` as grammar strings
+* Extensible option sets for yet-unknowng future configuration options, e.g.:
+  * GPG handling
+  * Multiple sources per part - consider archive + patch(es)
+
+## Schema
+
+### Relevant Existing Schema
+
+As documented on [docs.snapcraft.io](https://docs.snapcraft.io/snapcraft-parts-metadata), the [relevant source configuration schema](https://github.com/snapcore/snapcraft/blob/master/schema/snapcraft.json#L603):
+
+```json
+"source": {
+    "$ref": "#/definitions/grammar-string"
+},
+"source-checksum": {
+    "type": "string",
+    "default": ""
+},
+"source-branch": {
+    "type": "string", 
+    "default": ""
+},
+"source-commit": {
+    "type": "string",
+    "default": ""
+},
+"source-depth": {
+    "type": "integer",
+    "default": 0
+},
+"source-subdir": {
+    "type": "string",
+    "default": ""
+},
+"source-tag": {
+    "type": "string",
+    "default": ""
+},
+"source-type": {
+    "type": "string",
+    "default": "",
+    "enum": [
+        "bzr",
+        "git",
+        "hg",
+        "mercurial",
+        "subversion",
+        "svn",
+        "tar",
+        "zip",
+        "deb",
+        "rpm",
+        "7z",
+        "local"
+    ]
+},
+```
+
+Supported source types:
+
+* 7z
+* bzr
+* deb
+* git
+* hg
+* local
+* mercurial
+* rpm
+* subversion
+* svn
+* tar
+* zip
+
+### Notable Examples
+
+Source grammar usage for [postman](https://github.com/snapcrafters/postman/blob/master/snap/snapcraft.yaml#L23):
+
+```yaml
+parts:
+  postman:
+    after: [desktop-gtk2]
+    plugin: dump
+    source-type: tar
+    source:
+      - on amd64: https://dl.pstmn.io/download/latest/linux64
+      - on i386: https://dl.pstmn.io/download/latest/linux32
+    build-packages:
+     - jshon
+    ...
+```
+
+## Sources Classes
+
+Base children:
+
+* bazaar
+* git
+* local
+* mercurial
+* subversion
+
+FileBase children:
+
+* 7z
+* deb
+* rpm
+* script
+* snap
+* tar
+* zip
+
+### Source Types
+
+Currently supported types:
+
+* 7z
+* bzr
+* deb
+* git
+* hg
+* local
+* mercurial
+* rpm
+* subversion
+* svn
+* tar
+* zip
+
+### Configuration Option Users
+
+source-checksum:
+
+* 7z
+* deb
+* ~~local (always directory?)~~
+* rpm
+* tar
+* zip
+
+source-branch:
+
+* git
+* mercurial
+* subversion
+
+source-commit:
+
+* bazaar
+* git
+* mercurial
+* subversion
+
+source-depth:
+
+* git
+
+source-subdir:
+
+* *all* (used in determination of build directory)
+
+source-tag:
+
+* bazaar
+* git
+* mercurial
+
+## Proposal v1: *\<source-type\>*-key
+
+1. Combine archive (*file?*) types: 7z, deb, rpm, tar, zip
+2. Create keys specific to various types
+3. Leave source-subdir as-is
+4. Nest new schema under `parts.source`, as an alternative to the existing grammar-string for backwards-compatibility.
+5. rework URLs to support local (relative) paths to eliminate "local" option
+
+### Relevant JSON Schema
+
+```json
+{
+    "source": {
+        "oneOf" : [
+            "$ref": "#/definitions/grammar-string",
+            {
+                "properties": {
+                    "archive-url":
+                    {
+                        "$ref": "#/definitions/grammar-string"
+                    },
+                    "archive-checksum":
+                    {
+                        "type": "string"
+                    },
+                    "archive-type":
+                    {
+                        "type": "string",
+                        "enum": ["7z", "deb", "rpm", "tar", "zip"]
+                    }
+                },
+                "required": ["archive-url"]
+            }, {
+                "properties": {
+                    "bazaar-url":
+                    {
+                        "$ref": "#/definitions/grammar-string"
+                    },
+                    "bazaar-revision":
+                    {
+                        "type": "string"
+                    },
+                    "bazaar-tag":
+                    {
+                        "type": "string"
+                    }
+                },
+                "oneOf": [
+                    {"required": ["bazaar-url", "bazaar-revision"]},
+                    {"required": ["bazaar-url", "bazaar-tag"]}
+                ]
+            }, {
+                "properties": {
+                    "git-url":
+                    {
+                        "$ref": "#/definitions/grammar-string"
+                    },
+                    "git-branch":
+                    {
+                        "type": "string"
+                    },
+                    "git-revision":
+                    {
+                        "type": "string"
+                    },
+                    "git-tag":
+                    {
+                        "type": "string"
+                    },
+                    "git-clone-option-shallow":
+                    {
+                        "type": "boolean"
+                    }
+                },
+                "oneOf": [
+                    {"required": ["git-url", "git-revision"]},
+                    {"required": ["git-url", "git-tag"]}
+                ]
+            }, {
+                "properties": {
+                    "mercurial-url":
+                    {
+                        "$ref": "#/definitions/grammar-string"
+                    },
+                    "mercurial-branch":
+                    {
+                        "type": "string"
+                    },
+                    "mercurial-revision":
+                    {
+                        "type": "string"
+                    },
+                    "mercurial-tag":
+                    {
+                        "type": "string"
+                    }
+                }
+                "oneOf": [
+                    {"required": ["mercurial-url", "mercurial-branch"]},
+                    {"required": ["mercurial-url", "mercurial-revision"]},
+                    {"required": ["mercurial-url", "mercurial-tag"]}
+                ]
+            },
+            {
+                "properties": {
+                    "subversion-url":
+                    {
+                        "$ref": "#/definitions/grammar-string"
+                    },
+                    "subversion-branch":
+                    {
+                        "type": "string"
+                    },
+                    "subversion-revision":
+                    {
+                        "type": "string"
+                    }
+                }
+                "oneOf": [
+                    {"required": ["subversion-url", "subversion-branch"]},
+                    {"required": ["subversion-url", "subversion-revision"]}
+                ]
+            }
+        ]
+}
+```
+
+#### archive-checksum notes
+
+value: *\<algorithm\>/\<digest\>*
+
+behavior if unspecified: no checksumming
+
+#### archive-type notes
+
+value: [7z | deb | rpm | tar | zip] -- *inferred if undeclared*
+
+behavior if unspecified: inferred type (by file extension, etc.)
+
+## Various Notes
+
+The use of tags as identifiers for source control may yield unreproducable builds.  This should be discouraged in favor of strict commit/revision identifier.
