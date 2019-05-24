@@ -11,6 +11,8 @@ Refactor the `parts.source` configuration schema to improve handling and maintai
 * Extensible option sets for yet-unknowng future configuration options, e.g.:
   * GPG handling
   * Multiple sources per part - consider archive + patch(es)
+* Minimize nesting schemas
+* Transitioning schema (ideally we do configuration enforcement in the schema rather than at runtime)
 
 ## Schema
 
@@ -174,14 +176,14 @@ source-tag:
 * git
 * mercurial
 
-## Proposal v1: *\<source-type\>*-key
+## Proposal Option 1: *\<source-type\>*-key _**with nesting**_
 
 1. Combine archive (*file?*) types: 7z, deb, rpm, tar, zip
-2. Create keys specific to various types
-3. Leave source-subdir as-is
-4. Nest new schema under `parts.source`, as an alternative to the existing grammar-string for backwards-compatibility.
-5. Rework URLs to support local (relative) paths to eliminate "local" option
-6. Replace git "depth" option and just add a shallow clone boolean option (is depth every >1?)
+1. Create keys specific to various types
+1. Leave source-subdir as-is
+1. Nest new schema under `parts.<part>.source`, as an alternative to the existing grammar-string for backwards-compatibility.
+1. Define 'source' url to imply local (relative) paths and eliminate "local" option
+1. Replace git "depth" option and just add a shallow clone boolean option (is depth every >1?)
 
 ### Relevant JSON Schema
 
@@ -314,6 +316,166 @@ value: [7z | deb | rpm | tar | zip]
 
 behavior if unspecified: inferred type (by file extension, etc.)
 
+
+## Proposal Option 2: *\<source-type\>*-key _**without nesting**_
+
+1. Combine archive (*file?*) types: 7z, deb, rpm, tar, zip
+1. Create keys specific to various types
+1. Leave source as-is
+1. Leave source-subdir as-is
+1. Define 'source' url to imply local (relative) paths and eliminate "local" option
+1. Replace git "depth" option and just add a shallow clone boolean option (is depth every >1?)
+
+### Relevant JSON Schema
+
+
+```json
+
+"parts": {
+    "type": "object",
+    ...
+    "properties": {
+        ...
+        "source": {
+            "$ref": "#/definitions/grammar-string"
+        },
+        "source-type": {
+            "type": "string",
+            "default": "",
+            "enum": [
+                "archive",
+                "archive:7z",
+                "archive:deb",
+                "archive:rpm",
+                "archive:tar",
+                "archive:zip",
+                "archive:tar",
+                "bzr",
+                "mercurial",
+                "subversion",
+                "git",
+// START deprecated
+                "hg",
+                "svn",
+                "tar",
+                "zip",
+                "deb",
+                "rpm",
+                "7z",
+                "local"
+//END deprecated
+            ]
+        },
+        "source":
+        {
+            "$ref": "#/definitions/grammar-string"
+        },
+        "archive-checksum":
+        {
+            "type": "string"
+        },
+        "archive-type":
+        {
+            "type": "string",
+            "enum": ["7z", "deb", "rpm", "tar", "zip"]
+        },
+        "bazaar-revision":
+        {
+            "type": "string"
+        },
+        "bazaar-tag":
+        {
+            "type": "string"
+        },
+        "git-branch":
+        {
+            "type": "string"
+        },
+        "git-protocol":
+        {
+            "enum": ["git", "http", "https", "ssh"]
+        },
+        "git-revision":
+        {
+            "type": "string"
+        },
+        "git-tag":
+        {
+            "type": "string"
+        },
+        "git-clone-option-shallow":
+        {
+            "type": "boolean"
+        },
+        "mercurial-branch":
+        {
+            "type": "string"
+        },
+        "mercurial-revision":
+        {
+            "type": "string"
+        },
+        "mercurial-tag":
+        {
+            "type": "string"
+        },
+        "subversion-branch":
+        {
+            "type": "string"
+        },
+        "subversion-revision":
+        {
+            "type": "string"
+        },
+// START deprecated
+        "source-checksum": {
+            "type": "string",
+            "default": ""
+        },
+        "source-branch": {
+            "type": "string", 
+            "default": ""
+        },
+        "source-commit": {
+            "type": "string",
+            "default": ""
+        },
+        "source-depth": {
+            "type": "integer",
+            "default": 0
+        },
+        "source-subdir": {
+            "type": "string",
+            "default": ""
+        },
+        "source-tag": {
+            "type": "string",
+            "default": ""
+        },
+//END deprecated
+        ...
+}
+```
+
+#### archive-checksum notes
+
+value: *\<algorithm\>/\<digest\>*
+
+behavior if unspecified: no checksumming
+
+#### archive-type notes
+
+value: [7z | deb | rpm | tar | zip]
+
+behavior if unspecified: inferred type (by file extension, etc.)
+
 ## Various Notes
 
 The use of tags as identifiers for source control may yield unreproducable builds.  This should be discouraged in favor of strict commit/revision identifier.
+
+### Proposal: Transitioning Schema using Deprecation
+
+It may be beneficial to use the schema to do enforcement for required configuration sets rather than relying on the snapcraft code.  However, when updating the schema, there's a small challenge to do this without breaking existing configs.
+
+* Checking using python code (best contextual information) vs. json schema (earliest)
+* If using schema, maybe support deprecated schema (pass/fail) and current (pass/warn)?
