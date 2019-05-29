@@ -485,7 +485,8 @@ It may be beneficial to use the schema to do enforcement for required configurat
 
 # Experimental
 
-`not` what I expected:
+## `not` what I expected
+
 ```
                     "oneOf": [
                         { "required": [ "plugin" ], "not": { "required": ["source", "source-branch", "source-checksum", "source-commit", "source-depth", "source-tag", "source-type"]} },
@@ -502,3 +503,18 @@ Fails with:
 Using 'snap/snapcraft.yaml': Project assets will be searched for from the 'snap' directory.
 Issues while validating snapcraft.yaml: The 'parts/patchelf' property does not match the required schema: OrderedDict([('plugin', 'autotools'), ('source', 'https://github.com/snapcore/patchelf'), ('source-type', 'git'), ('source-branch', '0.9+snapcraft'), ('build-packages', ['g++', 'make']), ('override-build', 'snapcraftctl build\nmake check\n')]) is valid under each of {'required': ['plugin', 'source', 'source-branch', 'source-type'], 'not': {'required': ['source-commit', 'source-checksum', 'source-tag']}}, {'required': ['plugin'], 'not': {'required': ['source', 'source-branch', 'source-checksum', 'source-commit', 'source-depth', 'source-tag', 'source-type']}}
 ```
+
+## Making source-branch, source-checksum, source-commit, and source-tag mutually exclusive
+```
+ "required": ["plugin"],
+                    "allOf": [
+                        { "not": { "required": [ "source-branch", "source-checksum" ] } },
+                        { "not": { "required": [ "source-branch", "source-commit" ] } },
+                        { "not": { "required": [ "source-branch", "source-tag" ] } },
+                        { "not": { "required": [ "source-commit", "source-checksum" ] } },
+                        { "not": { "required": [ "source-commit", "source-tag" ] } },
+                        { "not": { "required": [ "source-tag", "source-checksum" ] } }
+                    ],
+```
+
+Success?
