@@ -506,7 +506,7 @@ Issues while validating snapcraft.yaml: The 'parts/patchelf' property does not m
 
 ## Making source-branch, source-checksum, source-commit, and source-tag mutually exclusive
 ```
- "required": ["plugin"],
+                    "required": ["plugin"],
                     "allOf": [
                         { "not": { "required": [ "source-branch", "source-checksum" ] } },
                         { "not": { "required": [ "source-branch", "source-commit" ] } },
