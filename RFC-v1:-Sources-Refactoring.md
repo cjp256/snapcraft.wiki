@@ -13,6 +13,7 @@ Refactor the `parts.source` configuration schema to improve handling and maintai
   * Multiple sources per part - consider archive + patch(es)
 * Minimize nesting schemas
 * Transitioning schema (ideally we do configuration enforcement in the schema rather than at runtime)
+* Cannot uprev json schema version (?)
 
 ## Schema
 
