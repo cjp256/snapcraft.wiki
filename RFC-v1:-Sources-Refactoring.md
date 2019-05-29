@@ -479,3 +479,25 @@ It may be beneficial to use the schema to do enforcement for required configurat
 
 * Checking using python code (best contextual information) vs. json schema (earliest)
 * If using schema, maybe support deprecated schema (pass/fail) and current (pass/warn)?
+
+
+
+# Experimental
+
+`not` what I expected:
+```
+                    "oneOf": [
+                        { "required": [ "plugin" ], "not": { "required": ["source", "source-branch", "source-checksum", "source-commit", "source-depth", "source-tag", "source-type"]} },
+                        { "required": [ "plugin", "source", "source-branch", "source-type" ], "not": { "required": ["source-commit", "source-checksum", "source-tag"] } },
+                        { "required": [ "plugin", "source", "source-checksum" ], "not": { "required": ["source-branch", "source-commit", "source-depth", "source-tag"] } },
+                        { "required": [ "plugin", "source", "source-commit", "source-type" ], "not": { "required": ["source-branch", "source-checksum", "source-tag"] } },
+                        { "required": [ "plugin", "source", "source-tag", "source-type" ], "not": { "required": ["source-branch", "source-checksum", "source-commit"] } }
+                    ],
+```
+
+Fails with:
+```
+(snapcraft) ubuntu@snapcraft-dev:~/snapcraft$ snapcraft snap --destructive-mode
+Using 'snap/snapcraft.yaml': Project assets will be searched for from the 'snap' directory.
+Issues while validating snapcraft.yaml: The 'parts/patchelf' property does not match the required schema: OrderedDict([('plugin', 'autotools'), ('source', 'https://github.com/snapcore/patchelf'), ('source-type', 'git'), ('source-branch', '0.9+snapcraft'), ('build-packages', ['g++', 'make']), ('override-build', 'snapcraftctl build\nmake check\n')]) is valid under each of {'required': ['plugin', 'source', 'source-branch', 'source-type'], 'not': {'required': ['source-commit', 'source-checksum', 'source-tag']}}, {'required': ['plugin'], 'not': {'required': ['source', 'source-branch', 'source-checksum', 'source-commit', 'source-depth', 'source-tag', 'source-type']}}
+```
