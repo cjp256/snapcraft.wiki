@@ -692,6 +692,9 @@ Success?
 # subversion-branch
 (source && source-branch && !source-checksum && !source-commit && !source-depth && !source-tag && (source-type == subversion || sorce-type == svn)) ||
 
+# subversion-head
+(source && !source-branch && !source-checksum && !source-commit && !source-depth && !source-tag && (source-type == subversion || sorce-type == svn)) ||
+
 # subversion-revision
 (source && !source-branch && !source-checksum && source-commit && !source-depth && !source-tag && (source-type == subversion || sorce-type == svn))
 ```
