@@ -703,7 +703,7 @@ implied:
 * source-subdir is OK for any source type
 * local is only for directories
 
-By application of 'additionalProperties' being false, we can define multiple schemas and remove the !nots.
+By application of 'additionalProperties' being false, using `oneOf` we can define multiple schemas and remove the !nots.
 ```
 # no-source
 "properties": {}
