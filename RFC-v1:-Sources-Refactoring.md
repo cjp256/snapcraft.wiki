@@ -680,7 +680,7 @@ Success?
 (source && !source-branch && !source-checksum && !source-commit && !source-depth && source-tag && (source-type == mercurial || source-type == hg)) ||
 
 # subversion-branch
-(source && source-branch && !source-checksum && !source-commit && !source-depth && !source-tag && (source-type == subversion || sorce-type == svn))
+(source && source-branch && !source-checksum && !source-commit && !source-depth && !source-tag && (source-type == subversion || sorce-type == svn)) ||
 
 # subversion-revision
 (source && !source-branch && !source-checksum && source-commit && !source-depth && !source-tag && (source-type == subversion || sorce-type == svn))
