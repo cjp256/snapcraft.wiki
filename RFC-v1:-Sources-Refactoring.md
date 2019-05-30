@@ -702,3 +702,105 @@ Success?
 implied:
 * source-subdir is OK for any source type
 * local is only for directories
+
+By application of 'additionalProperties' being false, we can define multiple schemas and remove the !nots.
+```
+# no-source
+"properties": {}
+
+# local (directory)
+source
+source-type == "local"
+
+# git-branch
+source
+source-branch
+source-type == "git"
+
+# git-commit
+source
+source-commit
+source-type == "git"
+
+# git-head
+source
+source-type == git
+
+# git-tag
+source
+source-tag
+source-type == "git"
+
+# bzr-head
+source
+source-type == "bzr"
+
+# bzr-revision
+source
+source-commit
+source-type == "bzr"
+
+# bzr-tag
+source
+source-tag
+source-type == "bzr"
+
+# mercurial-branch
+source
+source-branch
+source-type == "mercurial"
+
+source
+source-branch
+source-type == "hg"
+
+# mercurial-head
+source
+source-type == "mercurial"
+
+source
+source-type == "hg"
+
+# mercurial-revision
+source
+source-commit
+source-type == "mercurial"
+
+source
+source-commit
+source-type == "hg"
+
+# mercurial-tag
+source
+source-tag
+source-type == "mercurial"
+
+source
+source-tag
+source-type == "hg"
+
+# subversion-branch
+source
+source-branch
+source-type == "subversion"
+
+source
+source-branch
+source-type == "svn"
+
+# subversion-head
+source
+source-type == "subversion"
+
+source
+source-type == "svn"
+
+# subversion-revision
+source
+source-commit
+source-type == "subversion"
+
+source
+source-commit
+source-type == "svn"
+```
