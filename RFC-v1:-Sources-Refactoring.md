@@ -177,6 +177,125 @@ source-tag:
 * git
 * mercurial
 
+
+
+```json
+{
+    "source": {
+        "oneOf" : [
+            "$ref": "#/definitions/grammar-string",
+            {
+                "properties": {
+                    "archive-url":
+                    {
+                        "$ref": "#/definitions/grammar-string"
+                    },
+                    "archive-checksum":
+                    {
+                        "type": "string"
+                    },
+                    "archive-type":
+                    {
+                        "type": "string",
+                        "enum": ["7z", "deb", "rpm", "tar", "zip"]
+                    }
+                },
+                "required": ["archive-url"]
+            }, {
+                "properties": {
+                    "bazaar-url":
+                    {
+                        "$ref": "#/definitions/grammar-string"
+                    },
+                    "bazaar-revision":
+                    {
+                        "type": "string"
+                    },
+                    "bazaar-tag":
+                    {
+                        "type": "string"
+                    }
+                },
+                "oneOf": [
+                    {"required": ["bazaar-url", "bazaar-revision"]},
+                    {"required": ["bazaar-url", "bazaar-tag"]}
+                ]
+            }, {
+                "properties": {
+                    "git-url":
+                    {
+                        "$ref": "#/definitions/grammar-string"
+                    },
+                    "git-branch":
+                    {
+                        "type": "string"
+                    },
+                    "git-revision":
+                    {
+                        "type": "string"
+                    },
+                    "git-tag":
+                    {
+                        "type": "string"
+                    },
+                    "git-clone-option-shallow":
+                    {
+                        "type": "boolean"
+                    }
+                },
+                "oneOf": [
+                    {"required": ["git-url", "git-revision"]},
+                    {"required": ["git-url", "git-tag"]}
+                ]
+            }, {
+                "properties": {
+                    "mercurial-url":
+                    {
+                        "$ref": "#/definitions/grammar-string"
+                    },
+                    "mercurial-branch":
+                    {
+                        "type": "string"
+                    },
+                    "mercurial-revision":
+                    {
+                        "type": "string"
+                    },
+                    "mercurial-tag":
+                    {
+                        "type": "string"
+                    }
+                },
+                "oneOf": [
+                    {"required": ["mercurial-url", "mercurial-branch"]},
+                    {"required": ["mercurial-url", "mercurial-revision"]},
+                    {"required": ["mercurial-url", "mercurial-tag"]}
+                ]
+            },
+            {
+                "properties": {
+                    "subversion-url":
+                    {
+                        "$ref": "#/definitions/grammar-string"
+                    },
+                    "subversion-branch":
+                    {
+                        "type": "string"
+                    },
+                    "subversion-revision":
+                    {
+                        "type": "string"
+                    }
+                },
+                "oneOf": [
+                    {"required": ["subversion-url", "subversion-branch"]},
+                    {"required": ["subversion-url", "subversion-revision"]}
+                ]
+            }
+        ]
+}
+```
+
 ## Proposal Option 1: *\<source-type\>*-key _**with nesting**_
 
 1. Combine archive (*file?*) types: 7z, deb, rpm, tar, zip
@@ -518,3 +637,55 @@ Issues while validating snapcraft.yaml: The 'parts/patchelf' property does not m
 ```
 
 Success?
+
+## THE LOGIC
+
+```
+# no-source
+(!source && !source-branch && !source-commit && !source-depth && !source-tag && !source-type) ||
+
+# archive
+# - with or without checksum
+# - with or without specified type - if without, auto-detected
+(source && !source-branch && !source-commit && !source-depth && !source-tag && !source-type) ||
+
+# local (directory)
+(source && !source-branch && !source-checksum && !source-commit && !source-depth && !source-tag && source-type == local) ||
+
+# git-branch
+# - with or without source-depth
+(source && source-branch && !source-checksum && !source-commit && !source-tag && source-type == git) ||
+
+# git-commit
+# - with or without source-depth
+(source && !source-branch && !source-checksum && source-commit && !source-tag && source-type == git) ||
+
+# git-tag
+# - with or without source-depth
+(source && !source-branch && !source-checksum && source-commit && !source-tag && source-type == bzr) ||
+
+# bzr-revision
+(source && !source-branch && !source-checksum && source-commit && !source-depth && !source-tag && source-type == bzr) ||
+
+# bzr-tag
+(source && !source-branch && !source-checksum && !source-commit && !source-depth && source-tag && source-type == bzr) ||
+
+# mercurial-branch
+(source && source-branch && !source-checksum && !source-commit && !source-depth && !source-tag && (source-type == mercurial || source-type == hg)) ||
+
+# mercurial-revision
+(source && !source-branch && !source-checksum && source-commit && !source-depth && !source-tag && (source-type == mercurial || source-type == hg)) ||
+
+# mercurial-tag
+(source && !source-branch && !source-checksum && !source-commit && !source-depth && source-tag && (source-type == mercurial || source-type == hg)) ||
+
+# subversion-branch
+(source && source-branch && !source-checksum && !source-commit && !source-depth && !source-tag && (source-type == subversion || sorce-type == svn))
+
+# subversion-revision
+(source && !source-branch && !source-checksum && source-commit && !source-depth && !source-tag && (source-type == subversion || sorce-type == svn))
+```
+
+implied:
+* source-subdir is OK for any source type
+* local is only for directories
