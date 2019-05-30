@@ -642,7 +642,7 @@ Success?
 
 ```
 # no-source
-(!source && !source-branch && !source-commit && !source-depth && !source-tag && !source-type) ||
+(!source && !source-branch && !source-checksum && !source-commit && !source-depth && !source-tag && !source-type) ||
 
 # archive
 # - with or without checksum
