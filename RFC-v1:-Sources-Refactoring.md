@@ -660,9 +660,16 @@ Success?
 # - with or without source-depth
 (source && !source-branch && !source-checksum && source-commit && !source-tag && source-type == git) ||
 
+# git-head
+# - with or without source-depth
+(source && !source-branch && !source-checksum && !source-commit && !source-tag && source-type == git) ||
+
 # git-tag
 # - with or without source-depth
-(source && !source-branch && !source-checksum && source-commit && !source-tag && source-type == bzr) ||
+(source && !source-branch && !source-checksum && source-commit && !source-tag && source-type == git) ||
+
+# bzr-head
+(source && !source-branch && !source-checksum && !source-commit && !source-depth && !source-tag && source-type == bzr) ||
 
 # bzr-revision
 (source && !source-branch && !source-checksum && source-commit && !source-depth && !source-tag && source-type == bzr) ||
@@ -672,6 +679,9 @@ Success?
 
 # mercurial-branch
 (source && source-branch && !source-checksum && !source-commit && !source-depth && !source-tag && (source-type == mercurial || source-type == hg)) ||
+
+# mercurial-head
+(source && !source-branch && !source-checksum && !source-commit && !source-depth && !source-tag && (source-type == mercurial || source-type == hg)) ||
 
 # mercurial-revision
 (source && !source-branch && !source-checksum && source-commit && !source-depth && !source-tag && (source-type == mercurial || source-type == hg)) ||
