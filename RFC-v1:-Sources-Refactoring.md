@@ -703,13 +703,22 @@ implied:
 * source-subdir is OK for any source type
 * local is only for directories
 
+## Multiple Schema Declarations
+
 By application of 'additionalProperties' being false, using `oneOf` we can define multiple schemas and remove the !nots.
 ```
 # no-source
 "properties": {}
 
+# archive
+source
+source-checksum
+source-subdir
+source-type is enum ["7z", "deb", "rpm", "tar", "zip]
+
 # local (directory)
 source
+source-subdir
 source-type == "local"
 
 # git-branch
@@ -724,7 +733,7 @@ source-type == "git"
 
 # git-head
 source
-source-type == git
+source-type == "git"
 
 # git-tag
 source
@@ -748,59 +757,33 @@ source-type == "bzr"
 # mercurial-branch
 source
 source-branch
-source-type == "mercurial"
-
-source
-source-branch
-source-type == "hg"
+source-type is enum ["mercurial", "hg"]
 
 # mercurial-head
 source
-source-type == "mercurial"
-
-source
-source-type == "hg"
+source-type is enum ["mercurial", "hg"]
 
 # mercurial-revision
 source
 source-commit
-source-type == "mercurial"
-
-source
-source-commit
-source-type == "hg"
+source-type is enum ["mercurial", "hg"]
 
 # mercurial-tag
 source
 source-tag
-source-type == "mercurial"
-
-source
-source-tag
-source-type == "hg"
+source-type is enum ["mercurial", "hg"]
 
 # subversion-branch
 source
 source-branch
-source-type == "subversion"
-
-source
-source-branch
-source-type == "svn"
+source-type is enum ["subversion", "svn"]
 
 # subversion-head
 source
-source-type == "subversion"
-
-source
-source-type == "svn"
+source-type is enum ["subversion", "svn"]
 
 # subversion-revision
 source
 source-commit
-source-type == "subversion"
-
-source
-source-commit
-source-type == "svn"
+source-type is enum ["subversion", "svn"]
 ```
