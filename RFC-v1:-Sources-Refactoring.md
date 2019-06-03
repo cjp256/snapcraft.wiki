@@ -787,3 +787,29 @@ source
 source-commit
 source-type is enum ["subversion", "svn"]
 ```
+
+## Source Detection
+
+```
+def _get_source_type_from_uri(source, ignore_errors=False):  # noqa: C901
+    for extension in ["zip", "deb", "rpm", "7z", "snap"]:
+        if source.endswith(".{}".format(extension)):
+            return extension
+    source_type = ""
+    if source.startswith("bzr:") or source.startswith("lp:"):
+        source_type = "bzr"
+    elif (
+        source.startswith("git:")
+        or source.startswith("git@")
+        or source.endswith(".git")
+    ):
+        source_type = "git"
+    elif source.startswith("svn:"):
+        source_type = "subversion"
+    elif _tar_type_regex.match(source):
+        source_type = "tar"
+    elif os.path.isdir(source):
+        source_type = "local"
+    elif not ignore_errors:
+        raise errors.SnapcraftSourceUnhandledError(source)
+```
